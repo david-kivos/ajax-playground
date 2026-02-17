@@ -1,4 +1,4 @@
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
@@ -21,6 +21,32 @@ users = [
     {"id": 1, "name": "David"},
     {"id": 2, "name": "Jovana"}
 ]
+
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: list[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def broadcast(self, message: dict):
+        for connection in self.active_connections:
+            await connection.send_json(message)
+
+manager = ConnectionManager()
+
+@app.websocket("/ws/users")
+async def websocket_users(websocket: WebSocket):
+    await manager.connect(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
 
 @app.get("/users")
 def get_users():
@@ -62,6 +88,8 @@ async def users_changes_post(last_users: list[dict] = Body(...)):
     timeout = 12
     check_interval = 3
     waited = 0
+    print("last_users: ", last_users)
+    print("users: ", users)
     
     while waited < timeout:
         if users != last_users:
