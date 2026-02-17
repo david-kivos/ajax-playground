@@ -59,43 +59,44 @@ async def add_user(user: User):
     return user
 
 @app.delete("/users/{id}")
-def delete_user(id: int):
+async def delete_user(id: int):
     for user in users:
         if user["id"] == id:
             users.remove(user)
+            await manager.broadcast({"updated": True, "users": users})
             return {"message": "User deleted."}
     raise HTTPException(status_code=404, detail=f"User with {id} does not exist.")
 
 last_users = users.copy()
 
-@app.get("/users/changes")
-async def users_changes():
-    global last_users
-    timeout = 5
-    check_interval = 1
-    waited = 0
+# @app.get("/users/changes")
+# async def users_changes():
+#     global last_users
+#     timeout = 5
+#     check_interval = 1
+#     waited = 0
     
-    while waited < timeout:
-        if users != last_users:
-            last_users = users.copy()
-            return {"updated": True, "users": users}
-        await asyncio.sleep(check_interval)
-        waited += check_interval
+#     while waited < timeout:
+#         if users != last_users:
+#             last_users = users.copy()
+#             return {"updated": True, "users": users}
+#         await asyncio.sleep(check_interval)
+#         waited += check_interval
         
-    return {"updated": False, "users": users}
+#     return {"updated": False, "users": users}
 
-@app.post("/users/changes")
-async def users_changes_post(last_users: list[dict] = Body(...)):
-    timeout = 12
-    check_interval = 3
-    waited = 0
-    print("last_users: ", last_users)
-    print("users: ", users)
+# @app.post("/users/changes")
+# async def users_changes_post(last_users: list[dict] = Body(...)):
+#     timeout = 12
+#     check_interval = 3
+#     waited = 0
+#     print("last_users: ", last_users)
+#     print("users: ", users)
     
-    while waited < timeout:
-        if users != last_users:
-            return {"updated": True, "users": users}
-        await asyncio.sleep(check_interval)
-        waited += check_interval
+#     while waited < timeout:
+#         if users != last_users:
+#             return {"updated": True, "users": users}
+#         await asyncio.sleep(check_interval)
+#         waited += check_interval
         
-    return {"updated": False, "users": users}
+#     return {"updated": False, "users": users}
