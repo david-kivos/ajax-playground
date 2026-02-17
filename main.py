@@ -24,6 +24,7 @@ def add_user(user: User):
 @app.delete("/users/{id}")
 def delete_user(id: int):
     for user in users:
+        print(user)
         if user.id == id:
             users.remove(user)
             return {"message": "User deleted."}
