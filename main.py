@@ -18,7 +18,7 @@ def get_users():
 
 @app.post("/users")
 def add_user(user: User):
-    users.append(user)
+    users.append(user.model_dump())
     return user
 
 @app.delete("/users/{id}")
