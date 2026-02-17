@@ -6,3 +6,12 @@ app = FastAPI()
 class User(BaseModel):
     id: int
     name: str
+
+users = [
+    {"id": 1, "name": "David"},
+    {"id": 2, "name": "Jovana"}
+]
+
+@app.get("/users")
+def get_users():
+    return users
