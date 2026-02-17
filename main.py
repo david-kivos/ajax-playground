@@ -53,8 +53,9 @@ def get_users():
     return users
 
 @app.post("/users")
-def add_user(user: User):
+async def add_user(user: User):
     users.append(user.model_dump())
+    await manager.broadcast({"updated": True, "users": users})
     return user
 
 @app.delete("/users/{id}")
