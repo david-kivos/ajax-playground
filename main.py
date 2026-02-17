@@ -17,6 +17,14 @@ def get_users():
     return users
 
 @app.post("/users")
-def add_users(user: User):
+def add_user(user: User):
     users.append(user)
     return user
+
+@app.delete("/users/{id}")
+def delete_user(id: int):
+    for user in users:
+        if user["id"] == id:
+            users.remove(user)
+            return {"message": "User deleted."}
+    raise HTTPException(status_code=404, detail=f"User with {id} does not exist.")
