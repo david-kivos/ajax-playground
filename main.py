@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+import asyncio
 
 app = FastAPI()
 
@@ -38,6 +39,20 @@ def delete_user(id: int):
             return {"message": "User deleted."}
     raise HTTPException(status_code=404, detail=f"User with {id} does not exist.")
 
+last_users = users.copy()
+
 @app.get("/users/changes")
 async def users_changes():
-    return
+    global last_users
+    timeout = 30
+    check_interval = 1
+    waited = 0
+    
+    while waited < timeout:
+        if users != last_users:
+            last_users = users.copy()
+            return {"updated": True, "users": users}
+        await asyncio.sleep(check_interval)
+        waited += check_interval
+        
+    return {"updated": False, "users": users}
