@@ -59,8 +59,8 @@ async def users_changes():
 
 @app.post("/users/changes")
 async def users_changes_post(last_users: list[dict] = Body(...)):
-    timeout = 5
-    check_interval = 1
+    timeout = 12
+    check_interval = 3
     waited = 0
     
     while waited < timeout:
