@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
@@ -44,13 +44,27 @@ last_users = users.copy()
 @app.get("/users/changes")
 async def users_changes():
     global last_users
-    timeout = 30
+    timeout = 5
     check_interval = 1
     waited = 0
     
     while waited < timeout:
         if users != last_users:
             last_users = users.copy()
+            return {"updated": True, "users": users}
+        await asyncio.sleep(check_interval)
+        waited += check_interval
+        
+    return {"updated": False, "users": users}
+
+@app.post("/users/changes")
+async def users_changes_post(last_users: list[dict] = Body(...)):
+    timeout = 5
+    check_interval = 1
+    waited = 0
+    
+    while waited < timeout:
+        if users != last_users:
             return {"updated": True, "users": users}
         await asyncio.sleep(check_interval)
         waited += check_interval
