@@ -37,3 +37,7 @@ def delete_user(id: int):
             users.remove(user)
             return {"message": "User deleted."}
     raise HTTPException(status_code=404, detail=f"User with {id} does not exist.")
+
+@app.get("/users/changes")
+async def users_changes():
+    return
