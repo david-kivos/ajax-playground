@@ -18,5 +18,5 @@ def get_users():
 
 @app.post("/users")
 def add_users(user: User):
-    user.append(user)
+    users.append(user)
     return user
